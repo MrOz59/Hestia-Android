@@ -1228,7 +1228,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return getString(R.string.hestia_prepare_failed, response.describeError());
         }
         LimeLog.info("Hestia v1 virtual display session prepared");
-        return getString(R.string.hestia_prepare_ok, width, height, fps);
+        String shown = getString(R.string.hestia_prepare_ok, width, height, fps);
+        // Notices from the host (an HDR stream that will be 8-bit, for one)
+        // ride on the same short toast and go to the log.
+        for (String notice : response.getNotices()) {
+            LimeLog.warning("Host notice: " + notice);
+            shown += "\n" + notice;
+        }
+        return shown;
     }
 
     private void initVirtualController(){

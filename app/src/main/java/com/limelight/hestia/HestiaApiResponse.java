@@ -1,9 +1,14 @@
 package com.limelight.hestia;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Raw result of one Hestia v1 request.
@@ -43,6 +48,29 @@ public final class HestiaApiResponse {
         } catch (JsonParseException | IllegalStateException e) {
             return null;
         }
+    }
+
+    /**
+     * Short notices the host wants shown to the user, such as an HDR stream
+     * that will be 8-bit and why. Empty when there are none or the host is
+     * older and sends no {@code "notices"} list.
+     */
+    public List<String> getNotices() {
+        JsonObject obj = jsonObject();
+        if (obj == null || !obj.has("notices") || !obj.get("notices").isJsonArray()) {
+            return Collections.emptyList();
+        }
+        List<String> notices = new ArrayList<>();
+        JsonArray array = obj.getAsJsonArray("notices");
+        for (JsonElement element : array) {
+            if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                String notice = element.getAsString().trim();
+                if (!notice.isEmpty()) {
+                    notices.add(notice);
+                }
+            }
+        }
+        return notices;
     }
 
     /** Machine-readable error code from the body, or null. */

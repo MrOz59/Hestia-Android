@@ -25,6 +25,15 @@ public class HestiaApiResponseTest {
         assertFalse(new HestiaApiResponse(200, null).isOk());
     }
 
+    @Test public void readsHostNotices() {
+        HestiaApiResponse response = new HestiaApiResponse(200,
+                "{\"ok\":true,\"notices\":[\"HDR is 8-bit for now\",\"  \",42,\"Second\"]}");
+        assertEquals(java.util.Arrays.asList("HDR is 8-bit for now", "Second"), response.getNotices());
+        assertTrue(new HestiaApiResponse(200, "{\"ok\":true}").getNotices().isEmpty());
+        assertTrue(new HestiaApiResponse(200, "{\"ok\":true,\"notices\":\"x\"}").getNotices().isEmpty());
+        assertTrue(new HestiaApiResponse(502, "<html></html>").getNotices().isEmpty());
+    }
+
     @Test public void okRequiresBothHttpSuccessAndOkField() {
         assertTrue(new HestiaApiResponse(200, "{\"ok\":true}").isOk());
         assertFalse(new HestiaApiResponse(200, "{\"ok\":false}").isOk());
