@@ -1230,12 +1230,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         LimeLog.info("Hestia v1 virtual display session prepared");
         String shown = getString(R.string.hestia_prepare_ok, width, height, fps);
         // Notices from the host (an HDR stream that will be 8-bit, for one)
-        // ride on the same short toast and go to the log.
+        // ride on the same short toast and go to the log. They go first:
+        // Android 12+ cuts a text toast after two lines.
+        StringBuilder notices = new StringBuilder();
         for (String notice : response.getNotices()) {
             LimeLog.warning("Host notice: " + notice);
-            shown += "\n" + notice;
+            notices.append(notice).append('\n');
         }
-        return shown;
+        return notices + shown;
     }
 
     private void initVirtualController(){

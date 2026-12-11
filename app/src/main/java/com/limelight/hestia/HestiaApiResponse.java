@@ -55,6 +55,9 @@ public final class HestiaApiResponse {
      * that will be 8-bit and why. Empty when there are none or the host is
      * older and sends no {@code "notices"} list.
      */
+    static final int MAX_NOTICES = 3;
+    static final int MAX_NOTICE_LENGTH = 200;
+
     public List<String> getNotices() {
         JsonObject obj = jsonObject();
         if (obj == null || !obj.has("notices") || !obj.get("notices").isJsonArray()) {
@@ -63,8 +66,15 @@ public final class HestiaApiResponse {
         List<String> notices = new ArrayList<>();
         JsonArray array = obj.getAsJsonArray("notices");
         for (JsonElement element : array) {
+            if (notices.size() >= MAX_NOTICES) {
+                break;
+            }
             if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
-                String notice = element.getAsString().trim();
+                // Host text: one line, no control characters, bounded length.
+                String notice = element.getAsString().replaceAll("\\p{Cntrl}", " ").trim();
+                if (notice.length() > MAX_NOTICE_LENGTH) {
+                    notice = notice.substring(0, MAX_NOTICE_LENGTH - 1).trim() + "\u2026";
+                }
                 if (!notice.isEmpty()) {
                     notices.add(notice);
                 }

@@ -34,6 +34,19 @@ public class HestiaApiResponseTest {
         assertTrue(new HestiaApiResponse(502, "<html></html>").getNotices().isEmpty());
     }
 
+    @Test public void boundsHostNotices() {
+        StringBuilder longText = new StringBuilder();
+        for (int i = 0; i < 300; i++) {
+            longText.append('a');
+        }
+        HestiaApiResponse response = new HestiaApiResponse(200,
+                "{\"notices\":[\"one\\ntwo\\u001b[31m\",\"" + longText + "\",\"3\",\"4\"]}");
+        java.util.List<String> notices = response.getNotices();
+        assertEquals(3, notices.size());
+        assertEquals("one two [31m", notices.get(0));
+        assertEquals(HestiaApiResponse.MAX_NOTICE_LENGTH, notices.get(1).length());
+    }
+
     @Test public void okRequiresBothHttpSuccessAndOkField() {
         assertTrue(new HestiaApiResponse(200, "{\"ok\":true}").isOk());
         assertFalse(new HestiaApiResponse(200, "{\"ok\":false}").isOk());
